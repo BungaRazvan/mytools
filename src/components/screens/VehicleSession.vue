@@ -144,7 +144,6 @@ export default {
   grid-template-columns: 260px 1fr;
   gap: 1rem;
   min-height: 100%;
-  background: #090b0f;
   color: #f4f4f5;
   padding: 1rem;
 }

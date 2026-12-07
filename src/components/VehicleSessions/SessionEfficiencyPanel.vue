@@ -70,7 +70,11 @@
       <div class="metric-card">
         <div class="metric-label">Fuel Cost</div>
         <div class="metric-value accent-amber">
-          {{ stats.hasFuel ? `£${stats.estFuelCost.toFixed(2)}` : "—" }}
+          {{
+            stats.hasFuel && stats.estFuelCost
+              ? `£${stats.estFuelCost.toFixed(2)}`
+              : "—"
+          }}
         </div>
         <div class="metric-sub">
           <span> {{ stats.fuelConsumedLiters.toFixed(2) }} L </span>
@@ -123,10 +127,10 @@ export default {
       let lastEndSoc = null;
 
       for (const item of this.sessions) {
-        console.log(item);
         const sum = item?.summary;
 
         const dist = numOrNull(sum.distance_km ?? item?.total_distance_km);
+
         if (dist != null) {
           distanceKm += dist;
           hasDistance = true;
@@ -135,6 +139,7 @@ export default {
         const evDist = numOrNull(
           sum.electric_distance_km ?? item?.electric_distance_km,
         );
+
         if (evDist != null) {
           electricDistanceKm += evDist;
         }
@@ -142,17 +147,20 @@ export default {
         const fuel = numOrNull(
           sum.fuel_consumed_liters ?? item?.fuel_consumed_liters,
         );
+
         if (fuel != null) {
           fuelConsumedLiters += fuel;
           hasFuel = true;
         }
 
         const regen = numOrNull(sum.recuperated_kwh ?? item?.recuperated_kwh);
+
         if (regen != null) {
           recuperatedKwh += regen;
         }
 
         let dur = numOrNull(sum.duration_seconds);
+
         if (dur == null && item?.started_at && item?.ended_at) {
           const diff =
             (new Date(item.ended_at).getTime() -
@@ -160,14 +168,20 @@ export default {
             1000;
           if (diff > 0) dur = Math.floor(diff);
         }
+
         if (dur != null) {
           durationSeconds += dur;
         }
 
         const sSoc = numOrNull(sum.start_soc ?? item?.start_soc);
         const eSoc = numOrNull(sum.battery_soc ?? sum.end_soc ?? item?.end_soc);
-        if (firstStartSoc == null && sSoc != null) firstStartSoc = sSoc;
-        if (eSoc != null) lastEndSoc = eSoc;
+
+        if (firstStartSoc == null && sSoc != null) {
+          firstStartSoc = sSoc;
+        }
+        if (eSoc != null) {
+          lastEndSoc = eSoc;
+        }
       }
 
       const hasEvShare = hasDistance && distanceKm > 0;

@@ -40,9 +40,16 @@
 
       <div class="summary-stats">
         <div class="stat-item">
-          <span class="stat-label">Upcoming Dividends</span>
+          <span class="stat-label">Upcoming Dividends This Month</span>
           <span class="stat-value">{{
             formatCurrency(stats.dividends_this_month)
+          }}</span>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-label">Dividends This Year</span>
+          <span class="stat-value">{{
+            formatCurrency(stats.dividends_this_year)
           }}</span>
         </div>
       </div>
