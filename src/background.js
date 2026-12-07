@@ -22,20 +22,39 @@ import electronStore from "./lib/electron/store";
 
 import { setupIpcHandlers } from "./lib/electron/ipc";
 
+import * as Sentry from "@sentry/electron/main";
+
 const testUpdate = false;
 
 let appName = app.getName();
 
+const protocols = [
+  { scheme: "app", privileges: { secure: true, standard: true } },
+];
+
 if (isDevelopment) {
   appName += "dev";
+} else {
+  Sentry.init({
+    dsn: electronStore.get("SENTRY_DSN"),
+    integrations: [Sentry.startupTracingIntegration()],
+    environment: "prod",
+  });
 }
+
+protocols.push({
+  scheme: "sentry-ipc",
+  privileges: {
+    bypassCSP: true,
+    corsEnabled: true,
+    supportFetchAPI: true,
+  },
+});
 
 app.setAppUserModelId(appName);
 
 // Scheme must be registered before the app is ready
-protocol.registerSchemesAsPrivileged([
-  { scheme: "app", privileges: { secure: true, standard: true } },
-]);
+protocol.registerSchemesAsPrivileged(protocols);
 
 let mainWindow = null;
 let tray = null;

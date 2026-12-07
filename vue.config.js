@@ -5,8 +5,30 @@ module.exports = defineConfig({
   transpileDependencies: true,
   pluginOptions: {
     electronBuilder: {
+      externals: ["@sentry/electron"],
       preload: "src/lib/electron/preload.js",
       mainProcessTypeCheck: false,
+      chainWebpackMainProcess: (config) => {
+        const existingExternals = config.get("externals") || [];
+        config.externals([
+          ...(Array.isArray(existingExternals)
+            ? existingExternals
+            : [existingExternals]),
+          (context, request, callback) => {
+            // Externalize all @sentry/* packages (including @sentry/electron/main)
+            // so Webpack 4 doesn't try to parse ES2020 syntax (`?.`, `??`) inside node_modules
+            if (request && request.startsWith("@sentry/")) {
+              return callback(null, `commonjs ${request}`);
+            }
+
+            if (request && request.startsWith("node:")) {
+              return callback(null, `commonjs ${request.slice(5)}`);
+            }
+
+            callback();
+          },
+        ]);
+      },
       builderOptions: {
         productName: "MyTools",
         appId: "e080f96c-d23f-11ed-afa1-0242ac120002",

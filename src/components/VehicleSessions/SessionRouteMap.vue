@@ -75,9 +75,7 @@ function formatSessionDate(value) {
 }
 
 function formatEndpointTooltip(session, includeDate, endpoint) {
-  const dateLabel = includeDate
-    ? formatSessionDate(session.started_at)
-    : null;
+  const dateLabel = includeDate ? formatSessionDate(session.started_at) : null;
 
   return `Session #${escapeHtml(session.id)}${
     dateLabel ? ` · ${escapeHtml(dateLabel)}` : ""
@@ -155,19 +153,21 @@ export default {
           const normalizedMode = mode.toUpperCase();
           const hasRegen =
             Boolean(seg.is_regen) || normalizedMode.includes("REGEN");
-          const propulsionMode = mode
-            .replace(/[_\s-]*REGEN/gi, "")
-            .trim();
+          const propulsionMode = mode.replace(/[_\s-]*REGEN/gi, "").trim();
+
           const modeLabel = hasRegen
             ? propulsionMode
               ? `${propulsionMode} + Regen`
               : "Regen"
             : mode;
+
           const color = hasRegen
             ? ROUTE_COLORS.REGEN
             : seg.color || ROUTE_COLORS[normalizedMode] || ROUTE_COLORS.EV;
+
           const distance =
             seg.distance_km == null ? Number.NaN : Number(seg.distance_km);
+
           const routeInfoLines = [
             `<strong>Session #${escapeHtml(ses.id)}</strong>`,
             `Mode: ${escapeHtml(modeLabel)}`,
@@ -175,8 +175,10 @@ export default {
               Number.isFinite(distance) ? `${distance.toFixed(1)} km` : "—"
             }`,
           ];
+
           if (selected.length > 1) {
             const dateLabel = formatSessionDate(ses.started_at);
+
             if (dateLabel) {
               routeInfoLines.push(`Date: ${escapeHtml(dateLabel)}`);
             }
@@ -192,6 +194,11 @@ export default {
           } else if (startSoc) {
             routeInfoLines.push(`Start SoC: ${startSoc}`);
           }
+
+          routeInfoLines.push(
+            `Start Point: ${seg.startPoint.lat} - ${seg.startPoint.lon}`,
+            `End Point: ${seg.endPoint.lat} - ${seg.endPoint.lon}`,
+          );
 
           const routeInfo = routeInfoLines.join("<br/>");
 

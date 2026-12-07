@@ -16,34 +16,28 @@
         </button>
       </div>
 
-      <div class="setting-group">
-        <label>API Url</label>
-        <input
-          v-model="settings.APP_API_URL"
-          type="text"
-          placeholder="Server base URL"
-        />
-      </div>
+      <SettingRow
+        :isSecure="isSecure"
+        :settings="settings"
+        name="APP_API_URL"
+        title="API Url"
+      />
 
-      <PwdInput
+      <SettingRow
+        :isSecure="isSecure"
         :settings="settings"
         name="APP_API_TOKEN"
         title="API App Token"
       />
 
-      <div class="setting-group">
-        <label>Carto API KEY</label>
-        <div class="password-wrapper">
-          <input
-            v-model="settings.CARTO_API_TOKEN"
-            :type="showToken ? 'text' : 'password'"
-            placeholder="Secure token"
-          />
-          <button @click="showToken = !showToken">
-            {{ showToken ? "Hide" : "Show" }}
-          </button>
-        </div>
-      </div>
+      <SettingRow
+        :isSecure="isSecure"
+        :settings="settings"
+        name="CARTO_API_TOKEN"
+        title="Carto API KEY"
+      />
+
+      <SettingRow :settings="settings" name="SENTRY_DSN" title="Sentry DSN" />
 
       <div class="footer">
         <button class="save-btn" @click="saveAllSettings">Save</button>
@@ -184,11 +178,11 @@ import Navbar from "@/components/Navbar.vue";
 import UpdateIcon from "@/assets/icons/UpdateIcon.vue";
 
 import { downloadingState } from "@/lib/vue/constants";
-import PwdInput from "./PwdInput.vue";
+import SettingRow from "../SettingRow.vue";
 
 export default {
   name: "Settings",
-  components: { Navbar, UpdateIcon, PwdInput },
+  components: { Navbar, UpdateIcon, SettingRow },
 
   methods: {
     fetchVersion() {
@@ -224,6 +218,7 @@ export default {
         APP_API_URL: null,
         APP_API_TOKEN: null,
         CARTO_API_TOKEN: null,
+        SENTRY_DSN: null,
       },
       isSecure: ["APP_API_TOKEN", "CARTO_API_TOKEN"],
       showToken: false,
